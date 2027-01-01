@@ -1,0 +1,14 @@
+{
+  "bindings": {
+    "SLIMJIM": {
+      "condition": "Held",
+      "categoryNames": ["Slim-JIM"],
+      "actions": ["AimTurnAssist:20"]
+    },
+    "HOTWIRE": {
+      "condition": "Press",
+      "categoryNames": ["Hot-Wiring", "Hor-Wiring"],
+      "actions": ["LeftStickMagnitude:100", "LeftStickAngle:90", "RightStickMagnitude:100", "RightStickAngle:270", "Wait:2000"]
+    }
+  }
+}
