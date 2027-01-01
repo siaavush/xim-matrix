@@ -1,6 +1,6 @@
 # Grand Theft Auto VI - PS5
 
-[siaavush](gta-vi-ps5-kbm-sab25.txt) is a full keyboard and mouse profile with 32 bindings and SAB Aiming Limit 25. To try it, copy all three lines into a duplicate config in XIM MATRIX Manager.
+[siaavush - GTA VI](gta-vi-ps5-kbm-sab25.txt) is a full keyboard and mouse profile with 32 bindings and SAB Aiming Limit 25. To try it, copy all three lines into a duplicate config in XIM MATRIX Manager.
 
 Only for game UID 4548, platform 5. The inspected XIMR contained `GTAVI-Hip-P5.1` and `GTAVI-ADS-P5.1`, but no custom calibration record. That does not establish the game's required response curve or deadzones.
 
