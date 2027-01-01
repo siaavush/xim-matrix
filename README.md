@@ -1,62 +1,72 @@
-# XIM MATRIX
+# XIM MATRIX agent skill
 
-Inspect and edit XIM MATRIX Manager exports locally. Remap keys, build Smart Actions, or adjust aim settings without connecting a device. The editor writes a new Manager copy block and leaves the original file untouched.
+Ask your agent to explain a XIM MATRIX profile, remap keys, build Smart Actions or tune aiming. It works from a Manager export and gives you a new copy to import. No device connection is needed.
 
-Use the [skill instructions](SKILL.md) with a compatible agent, or run the Python commands below. Keep the whole directory together: the skill uses the scripts, references and presets alongside it.
+> Swap F and R in `profile.txt`. Keep the timing and modifiers. Save a new copy and show me exactly what changed.
 
-## Quick start
+## Install with your agent
 
-File editing needs **Python 3.10+** and no third-party packages. Run these commands from the repository root.
+Give this prompt to an agent that can access your files and run terminal commands:
 
-1. In Manager, copy a full config for your game and platform. Save the complete three-line block as `profile.txt`.
-2. Inspect the bindings. If `F` and `R` each appear once and neither is a movement key, swap them:
+> Install `https://github.com/siaavush/xim-matrix` as a personal skill named `xim-matrix`. Check for an existing installation first. If you find one, show me its path and stop. Otherwise, clone the full repository into your skills directory. Confirm that you can load `SKILL.md` and find its bundled files. Do not connect to a device.
 
-   ```sh
-   python3 xim.py profile.txt
-   python3 xim.py profile.txt --move F=R --move R=F -o swapped.txt
-   python3 xim.py swapped.txt
-   ```
+This repository is private. Sign in to GitHub on the machine where the agent runs. Never paste a token into chat.
 
-3. Check the result. Copy all three lines from `swapped.txt` and paste them into a duplicate config in Manager.
+## Install manually
 
-`--move` keeps each binding's actions, timing and flags. Choose a new output filename for each edit. The editor refuses to overwrite an existing file.
+Install on the machine where the agent runs. For a remote agent, use its host, not your laptop. Copying only [SKILL.md](SKILL.md) leaves out the tools and presets.
 
-## Choose the right export
-
-| Format | Contains | Paste in Manager |
+| Agent | Install folder | How to start a request |
 | --- | --- | --- |
-| `XMC` | Full profile, including game, platform, aim settings and bindings | Config editor |
-| `XMMB` | One binding, without game or platform information | Add Binding |
+| [Hermes Agent](https://hermesagent.com/docs/user-guide/features/skills) | `~/.hermes/skills/xim-matrix` | `/xim-matrix` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/xim-matrix` | `/xim-matrix` |
+| [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) | `~/.agents/skills/xim-matrix` | `Use the /xim-matrix skill.` |
+| [OpenClaw](https://github.com/openclaw/openclaw/blob/main/docs/tools/skills.md) | `~/.openclaw/skills/xim-matrix` | `/skill xim-matrix` |
+| [Codex CLI](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/xim-matrix` | `$xim-matrix` |
 
-Start with a matching export, not a blank file. Game presets are optional and only appear for a matching game and platform. See the [preset index](presets/index.json).
-
-## More examples
-
-```sh
-# Print settings and bindings as JSON without editing the profile.
-python3 xim.py profile.txt --fields
-
-# Hold both bumpers while F6 is held. This replaces an existing simple F6 binding.
-python3 xim.py profile.txt --bind 'KeyF6=RightBumper+LeftBumper' -o bumpers.txt
-
-# Change only the stored Hip mouse sensitivity, in cm per 360-degree turn.
-python3 xim.py profile.txt --set Hip.mouseSensitivity=12.5 -o hip.txt
-```
-
-Use `--row` for repeated inputs or advanced conditions. Add `--repo repo.ximmr` to look up game names and calibration from a local XIMR file. See [editing examples](SKILL.md#edit-a-copy) and the [field reference](fields.md) for units and limits.
-
-## Bluetooth (optional)
-
-Install `bleak` in a Python environment and disconnect Manager before connecting. These commands list nearby devices and inspect one without changing profiles:
+For **one agent**, clone into its folder from the table. For example, on macOS or Linux with Hermes:
 
 ```sh
-python3 -m pip install bleak
-python3 xim_ble.py scan
-python3 xim_ble.py --device "ID_FROM_SCAN" probe
+git clone https://github.com/siaavush/xim-matrix.git ~/.hermes/skills/xim-matrix
 ```
 
-Replace `ID_FROM_SCAN` with the exact identifier printed by `scan`. Back up profiles before making changes. **`keep` permanently deletes omitted slots.** Direct writes skip Manager's import validation. Read the [Bluetooth guide](ble.md) before writing to a device.
+Start a new session after installing. If the folder already exists, check its contents before making changes.
 
-## Compatibility
+### Share one install across agents
 
-The file editor supports export versions `20260714` and `20260930`. The Bluetooth client supports firmware `7.00.20260930`. Some fields are read-only, and not every offline edit can be uploaded directly. Use Manager to check an edited copy before playing.
+If several agents run under the same user, use this **instead of** separate clones:
+
+```sh
+git clone https://github.com/siaavush/xim-matrix.git ~/.agents/skills/xim-matrix
+```
+
+- **Copilot CLI and Codex CLI** discover this folder directly. **OpenClaw** does too unless you changed `OPENCLAW_STATE_DIR`.
+- **Claude Code:** Link the shared folder into `~/.claude/skills/` as `xim-matrix`. On macOS or Linux, if that name is unused, run `mkdir -p ~/.claude/skills && ln -s ~/.agents/skills/xim-matrix ~/.claude/skills/xim-matrix`.
+- **Hermes:** Add `~/.agents/skills` to `skills.external_dirs` in the active profile's `config.yaml`. This exposes all skills in that directory. A profile-local copy takes precedence.
+
+To update a Git installation, run `git pull --ff-only` inside the installed `xim-matrix` folder, then start a new session.
+
+## Try it with a profile
+
+1. In XIM MATRIX Manager, copy the full config for your game and platform. Save all three lines as `profile.txt` where the agent can read it.
+2. Start with the command from your agent's row and ask: "Inspect `profile.txt`. Tell me the platform, movement keys and binding count. Don't edit anything or connect to Bluetooth."
+3. Check that the answer matches Manager. Then ask for an edit. Paste the returned copy block into a duplicate config before replacing your original.
+
+Use a full **XMC** export for profile settings. A single **XMMB** export only contains one binding. Paste it through **Add Binding**.
+
+### More prompts
+
+- "Compare the Hip and ADS curves. Does this profile inherit Hip settings?"
+- "Explain what happens when I press Mouse Back, including every wait and release."
+- "Bind F6 to both bumpers while held. If F6 is already used, stop and show me the current binding."
+- "Change only Hip mouse sensitivity to 12.5 cm/360. Leave ADS and all bindings untouched."
+
+## Requirements and limits
+
+- **File editing:** The agent runs the bundled tools with Python 3.10+. No extra packages or manual Python commands are needed. Supported export versions: `20260714` and `20260930`.
+- **Device access:** Optional. The agent's host needs Bluetooth access, the `bleak` package and supported firmware `7.00.20260930` on the XIM. A remote agent cannot use your laptop's Bluetooth by default.
+- **Safety:** Direct writes skip Manager's import checks. Back up first. The `keep` operation permanently deletes omitted slots. See the [Bluetooth guide](ble.md) before requesting a device change.
+
+If the skill is missing, check that `xim-matrix/SKILL.md` sits directly under the chosen skills directory. In Copilot CLI, run `/skills reload`, then `/skills get xim-matrix`. For OpenClaw, run `openclaw skills info xim-matrix` in a terminal.
+
+See the [skill instructions](SKILL.md) for supported edits and the [field reference](fields.md) for units and storage limits.
